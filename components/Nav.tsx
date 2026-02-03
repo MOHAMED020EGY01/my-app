@@ -3,7 +3,7 @@ import React from "react";
 
 function Nav() {
   return (
-    <nav>
+    <nav className="flex items-center justify-end py-4">
       <SignedIn>
         <UserButton />
       </SignedIn>

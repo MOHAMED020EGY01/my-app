@@ -66,9 +66,9 @@ export default function DialogDemo({ textButton = "Open Dialog", userId }: IProp
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      name: "example",
-      email: "example@example.com",
-      profile: "This is an example profile.",
+      name: "",
+      email: "",
+      profile: "",
     },
   });
   return (

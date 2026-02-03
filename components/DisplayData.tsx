@@ -15,7 +15,7 @@ import { DisplayDataProps } from "@/interface/UserInterface";
 function DisplayData({ data }: DisplayDataProps) {
   return (
     <Table>
-      <TableCaption>A list of your recent invoices.</TableCaption>
+      <TableCaption>A list of your users.</TableCaption>
       <TableHeader>
         <TableRow>
           <TableHead className="w-[100px]">name</TableHead>
