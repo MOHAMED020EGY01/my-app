@@ -1,16 +1,26 @@
 "use server";
 
-import { PrismaClient } from "@prisma/client";
+import { auth } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
-import { id } from "zod/v4/locales";
+import { prisma } from "@/lib/prisma";
 
-const prisma = new PrismaClient();
+const requireUser = async () => {
+  const { userId } = await auth();
+  if (!userId) {
+    throw new Error("Unauthorized");
+  }
+  return userId;
+};
 
 export const getUserListAction = async (userId: string | null) => {
+  const currentUserId = await requireUser();
+  if (userId !== currentUserId) {
+    return [];
+  }
   const users = await prisma.user.findMany(
     {
       where: {
-        userId: userId as string,
+        userId: currentUserId,
       },
       orderBy: { createdAt: "desc" }
     }
@@ -30,21 +40,27 @@ export const createUserAction = async ({
   profile: string;
   userId?: string | null;
 }) => {
+  const currentUserId = await requireUser();
+  if (userId !== currentUserId) {
+    throw new Error("Unauthorized");
+  }
   await prisma.user.create({
     data: {
       name: name,
       email: email,
       profile: profile,
-      userId: userId as string,
+      userId: currentUserId,
     },
   });
   revalidatePath("/");
 };
 
 export const updateUserAction = async ({ id, name, email, profile }: { id: string; name: string; email: string; profile: string }) => {
-  await prisma.user.update({
+  const currentUserId = await requireUser();
+  await prisma.user.updateMany({
     where: {
       id: id,
+      userId: currentUserId,
     },
     data: {
       name: name,
@@ -57,9 +73,11 @@ export const updateUserAction = async ({ id, name, email, profile }: { id: strin
 
 
 export const deleteUserAction = async ({ id }: { id: string }) => {
-  await prisma.user.delete({
+  const currentUserId = await requireUser();
+  await prisma.user.deleteMany({
     where: {
       id: id,
+      userId: currentUserId,
     },
   });
   revalidatePath("/");
